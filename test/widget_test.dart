@@ -1,16 +1,31 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:taskflow/main.dart';
+import 'package:provider/provider.dart';
+import 'package:taskflow/app/taskflow_app.dart';
+import 'package:taskflow/features/tasks/data/local_task_repository.dart';
+import 'package:taskflow/features/tasks/presentation/tasks_view_model.dart';
 
 void main() {
-  testWidgets('La lista abre el detalle correcto y maneja IDs inexistentes', (
+  Future<void> pumpTaskFlow(WidgetTester tester) {
+    return tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => TasksViewModel(LocalTaskRepository()),
+        child: const TaskFlowApp(),
+      ),
+    );
+  }
+
+  testWidgets('La lista abre el detalle y refleja los cambios de estado', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const TaskFlowApp());
+    await pumpTaskFlow(tester);
 
     expect(find.text('Mis tareas'), findsOneWidget);
-    expect(find.byType(TaskCard), findsNWidgets(5));
     expect(find.text('Revisar el panel principal'), findsOneWidget);
-    expect(find.text('Prioridad: Alta · Estado: pendiente'), findsWidgets);
+    expect(find.text('Revisar el código'), findsOneWidget);
+    expect(
+      find.text('Prioridad: Alta · Estado: pendiente').first,
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Revisar el panel principal'));
     await tester.pumpAndSettle();
@@ -23,8 +38,17 @@ void main() {
     );
     expect(find.text('Usuario: 1'), findsOneWidget);
 
-    await tester.tap(find.text('Volver al listado'));
+    await tester.tap(find.text('Marcar como completada'));
     await tester.pumpAndSettle();
+
+    expect(find.text('Estado: completada'), findsOneWidget);
+    expect(find.text('Marcar como pendiente'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Prioridad: Alta · Estado: completada'), findsOneWidget);
+
     await tester.tap(find.text('Preparar la evidencia'));
     await tester.pumpAndSettle();
 

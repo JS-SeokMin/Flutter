@@ -73,3 +73,16 @@ solicitudes de red.
 | POST | `/tasks` | Crear una tarea |
 | PATCH | `/tasks/:id` | Actualizar parcialmente una tarea |
 | DELETE | `/tasks/:id` | Eliminar una tarea |
+
+## Arquitectura de la sesión 6
+
+La aplicación organiza las tareas por funcionalidad en `lib/features/tasks/`:
+`domain` contiene el modelo `Task`, `data` define el contrato y el repositorio
+local, y `presentation` contiene el ViewModel y las pantallas de lista y detalle.
+`lib/app/` configura las rutas y `lib/core/` contiene el tema compartido.
+
+La lista y el detalle comparten un `TasksViewModel` entregado por Provider.
+Al cambiar el estado desde el detalle, el ViewModel guarda la tarea en el
+repositorio y notifica a ambas vistas. El repositorio es local y solo mantiene
+los cambios en memoria; al reiniciar la aplicación se cargan los valores
+iniciales.
