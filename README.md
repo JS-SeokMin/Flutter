@@ -15,3 +15,61 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Alcance de TaskFlow
+
+**Problema:** las actividades académicas dispersas dificultan saber qué sigue
+pendiente y qué ya se completó.
+
+**Usuario objetivo:** estudiantes que organizan tareas y entregas académicas
+semanales.
+
+### Historias de usuario y criterios de aceptación
+
+1. Como estudiante, quiero listar mis tareas para planificar lo que debo hacer.
+   Criterio: cada tarjeta muestra el título, la prioridad y el estado.
+2. Como estudiante, quiero abrir una tarea para consultar sus datos completos.
+   Criterio: al tocar una tarjeta, el detalle muestra su ID, descripción,
+   prioridad, estado y usuario.
+3. Como estudiante, quiero crear tareas para registrar nuevos pendientes.
+   Criterio: un formulario guarda una tarea válida y esta aparece en la lista.
+4. Como estudiante, quiero editar una tarea para corregir sus datos.
+   Criterio: los cambios guardados aparecen en la lista y en el detalle.
+5. Como estudiante, quiero eliminar una tarea terminada para mantener mi lista
+   organizada. Criterio: después de confirmar, la tarea ya no aparece en la
+   lista.
+
+### Modelo de datos
+
+`Task` contiene `id` (entero único), `title` (texto), `description` (texto),
+`priority` (Alta, Media o Baja), `isCompleted` (booleano) y `userId` (entero que
+identifica al usuario de prueba). Los datos actuales son locales y no requieren
+inicio de sesión.
+
+### Pantallas previstas
+
+- **Lista:** tarjetas con título, prioridad y estado; en el futuro incluirá la
+  acción para crear una tarea.
+- **Detalle:** ID, descripción, prioridad, estado y usuario; posteriormente
+  ofrecerá acciones para editar o eliminar.
+- **Formulario:** pantalla futura con campos para título, descripción y
+  prioridad, usada para crear y editar tareas.
+
+### Requisitos no funcionales
+
+- La navegación y los estados de tarea deben expresarse con textos
+  comprensibles.
+- Un ID inexistente debe mostrar un mensaje en vez de cerrar la aplicación.
+
+### Contrato de API previsto
+
+Estos endpoints son requisitos para una API futura; TaskFlow todavía no realiza
+solicitudes de red.
+
+| Método | Endpoint | Operación |
+| --- | --- | --- |
+| GET | `/tasks` | Listar tareas |
+| GET | `/tasks/:id` | Consultar el detalle de una tarea |
+| POST | `/tasks` | Crear una tarea |
+| PATCH | `/tasks/:id` | Actualizar parcialmente una tarea |
+| DELETE | `/tasks/:id` | Eliminar una tarea |

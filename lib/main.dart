@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'task.dart';
+
 void main() {
   runApp(const TaskFlowApp());
 }
@@ -11,8 +13,8 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/task/:id',
       builder: (context, state) {
-        final taskId = int.parse(state.pathParameters['id']!);
-        return TaskDetailScreen(taskId: taskId);
+        final taskId = int.tryParse(state.pathParameters['id'] ?? '');
+        return TaskDetailScreen(task: findTask(taskId));
       },
     ),
   ],
@@ -35,29 +37,14 @@ class TaskFlowApp extends StatelessWidget {
   }
 }
 
-class Task {
-  const Task({
-    required this.id,
-    required this.title,
-    required this.description,
-    required this.priority,
-    required this.isCompleted,
-  });
-
-  final int id;
-  final String title;
-  final String description;
-  final String priority;
-  final bool isCompleted;
-}
-
-const demoTasks = [
+const demoTasks = <Task>[
   Task(
     id: 1,
     title: 'Revisar el panel principal',
     description: 'Comprobar el resumen de tareas de TaskFlow',
     priority: 'Alta',
     isCompleted: false,
+    userId: 1,
   ),
   Task(
     id: 2,
@@ -65,6 +52,7 @@ const demoTasks = [
     description: 'Definir la información visible de cada tarea',
     priority: 'Media',
     isCompleted: false,
+    userId: 1,
   ),
   Task(
     id: 3,
@@ -72,6 +60,7 @@ const demoTasks = [
     description: 'Tomar una captura del listado desplazable',
     priority: 'Baja',
     isCompleted: true,
+    userId: 1,
   ),
   Task(
     id: 4,
@@ -79,6 +68,7 @@ const demoTasks = [
     description: 'Priorizar las tareas pendientes del proyecto',
     priority: 'Alta',
     isCompleted: false,
+    userId: 1,
   ),
   Task(
     id: 5,
@@ -86,8 +76,16 @@ const demoTasks = [
     description: 'Ejecutar flutter analyze antes de cerrar la sesión',
     priority: 'Media',
     isCompleted: false,
+    userId: 1,
   ),
 ];
+
+Task? findTask(int? id) {
+  for (final task in demoTasks) {
+    if (task.id == id) return task;
+  }
+  return null;
+}
 
 class TaskCard extends StatelessWidget {
   const TaskCard({super.key, required this.task, this.onTap});
@@ -105,7 +103,10 @@ class TaskCard extends StatelessWidget {
           color: task.isCompleted ? Colors.green : null,
         ),
         title: Text(task.title),
-        subtitle: Text('${task.priority} · ${task.description}'),
+        subtitle: Text(
+          'Prioridad: ${task.priority} · '
+          'Estado: ${task.isCompleted ? 'completada' : 'pendiente'}',
+        ),
         trailing: const Icon(Icons.chevron_right),
       ),
     );
@@ -135,36 +136,46 @@ class TaskListScreen extends StatelessWidget {
 }
 
 class TaskDetailScreen extends StatelessWidget {
-  const TaskDetailScreen({super.key, required this.taskId});
+  const TaskDetailScreen({super.key, required this.task});
 
-  final int taskId;
+  final Task? task;
 
   @override
   Widget build(BuildContext context) {
-    final task = demoTasks.firstWhere((item) => item.id == taskId);
-
     return Scaffold(
       appBar: AppBar(title: const Text('Detalle de tarea')),
       body: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(task.title, style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 16),
-            Text(task.description),
-            const SizedBox(height: 16),
-            Chip(label: Text('Prioridad: ${task.priority}')),
-            const SizedBox(height: 12),
-            Text(task.isCompleted ? 'Estado: completada' : 'Estado: pendiente'),
-            const Spacer(),
-            FilledButton.tonalIcon(
-              onPressed: () => context.pop(),
-              icon: const Icon(Icons.arrow_back),
-              label: const Text('Volver al listado'),
-            ),
-          ],
-        ),
+        child: task == null
+            ? const Text('No se encontró esta tarea.')
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    task!.title,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 16),
+                  Text('ID: ${task!.id}'),
+                  const SizedBox(height: 8),
+                  Text(task!.description),
+                  const SizedBox(height: 16),
+                  Chip(label: Text('Prioridad: ${task!.priority}')),
+                  const SizedBox(height: 12),
+                  Text(
+                    task!.isCompleted
+                        ? 'Estado: completada'
+                        : 'Estado: pendiente',
+                  ),
+                  Text('Usuario: ${task!.userId}'),
+                  const Spacer(),
+                  FilledButton.tonalIcon(
+                    onPressed: () => context.pop(),
+                    icon: const Icon(Icons.arrow_back),
+                    label: const Text('Volver al listado'),
+                  ),
+                ],
+              ),
       ),
     );
   }
