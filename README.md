@@ -63,8 +63,8 @@ inicio de sesión.
 
 ### Contrato de API previsto
 
-Estos endpoints son requisitos para una API futura; TaskFlow todavía no realiza
-solicitudes de red.
+Estos endpoints son requisitos para una API propia futura. TaskFlow ya consulta
+datos desde la API de práctica descrita en la sección *API de tareas*.
 
 | Método | Endpoint | Operación |
 | --- | --- | --- |
@@ -86,3 +86,19 @@ Al cambiar el estado desde el detalle, el ViewModel guarda la tarea en el
 repositorio y notifica a ambas vistas. El repositorio es local y solo mantiene
 los cambios en memoria; al reiniciar la aplicación se cargan los valores
 iniciales.
+
+## API de tareas
+
+TaskFlow consulta las tareas por HTTP con Dio desde `TaskApiService`.
+
+- **URL base:** `https://jsonplaceholder.typicode.com`
+- **Endpoint:** `GET /todos?userId=3`
+- **Campos que llegan:** `userId`, `id`, `title`, `completed`
+- **Valores que completa TaskFlow:** `description` toma "Sin descripción (API)"
+  y `priority` toma "Sin prioridad (API)", porque esta API de práctica no entrega
+  esos campos.
+- **Filtro elegido:** `userId = 3`, definido en la constante `userId` de
+  `TaskApiService`.
+- **Estado local:** marcar una tarea como completada solo modifica la copia en
+  memoria de `RemoteTaskRepository`; al reiniciar la aplicación se vuelve a leer
+  el valor del servidor.
