@@ -111,3 +111,16 @@ La pantalla principal (`TaskListScreen`) distingue cuatro estados gestionados po
 - **Éxito:** Con conexión activa y datos disponibles para `userId = 3`, muestra la lista de tareas con soporte para deslizar hacia abajo (`RefreshIndicator`) y botón de actualización en la barra superior.
 - **Vacío:** Se comprobó cambiando temporalmente `userId = 9999` en `TaskApiService`. El servidor devuelve una lista vacía (`[]`) y la vista muestra *"Todavía no hay tareas para mostrar."* junto al botón **Actualizar**.
 - **Error y reintento:** Se comprobó desactivando la conexión a internet del teléfono y pulsando actualizar. La vista muestra *"No se pudieron cargar las tareas."* junto al botón **Reintentar**, que permite recuperar la lista sin reiniciar la aplicación al restablecer la red.
+
+## Operaciones CRUD
+
+TaskFlow usa HTTP con Dio para crear, editar, completar y eliminar tareas:
+
+- `POST /todos` crea una tarea con `title`, `completed` y `userId`.
+- `PATCH /todos/:id` actualiza el título y el estado completado.
+- `DELETE /todos/:id` elimina la tarea seleccionada.
+
+La aplicación confirma cada escritura solo después de recibir respuesta de la
+API. JSONPlaceholder simula las operaciones POST, PATCH y DELETE, pero no
+conserva los cambios para consultas posteriores: al reiniciar o recargar, la
+lista vuelve a los datos originales del servidor.

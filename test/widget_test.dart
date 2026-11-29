@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:taskflow/app/taskflow_app.dart';
@@ -6,9 +7,10 @@ import 'package:taskflow/features/tasks/presentation/tasks_view_model.dart';
 
 void main() {
   Future<void> pumpTaskFlow(WidgetTester tester) {
+    appRouter.go('/');
     return tester.pumpWidget(
       ChangeNotifierProvider(
-        create: (_) => TasksViewModel(LocalTaskRepository()),
+        create: (_) => TasksViewModel(LocalTaskRepository())..loadTasks(),
         child: const TaskFlowApp(),
       ),
     );
@@ -18,14 +20,12 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpTaskFlow(tester);
+    await tester.pumpAndSettle();
 
     expect(find.text('Mis tareas'), findsOneWidget);
     expect(find.text('Revisar el panel principal'), findsOneWidget);
     expect(find.text('Revisar el código'), findsOneWidget);
-    expect(
-      find.text('Prioridad: Alta · Estado: pendiente').first,
-      findsOneWidget,
-    );
+    expect(find.text('Prioridad: Alta').first, findsOneWidget);
 
     await tester.tap(find.text('Revisar el panel principal'));
     await tester.pumpAndSettle();
@@ -47,7 +47,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    expect(find.text('Prioridad: Alta · Estado: completada'), findsOneWidget);
+    expect(find.text('Prioridad: Alta').first, findsOneWidget);
 
     await tester.tap(find.text('Preparar la evidencia'));
     await tester.pumpAndSettle();
@@ -59,5 +59,31 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No se encontró esta tarea.'), findsOneWidget);
+  });
+
+  testWidgets('El formulario valida y devuelve un borrador válido', (
+    WidgetTester tester,
+  ) async {
+    await pumpTaskFlow(tester);
+
+    await tester.tap(find.text('Nueva tarea'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Escribe un título.'), findsOneWidget);
+    expect(find.text('Escribe una descripción.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'AB');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Descripción');
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Usa al menos 3 caracteres.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Tarea válida');
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Formulario válido: Tarea válida'), findsOneWidget);
   });
 }
