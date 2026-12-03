@@ -84,6 +84,7 @@ void main() {
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Formulario válido: Tarea válida'), findsOneWidget);
+    expect(find.text('Tarea válida'), findsOneWidget);
+    expect(find.text('Tarea creada'), findsOneWidget);
   });
 }
