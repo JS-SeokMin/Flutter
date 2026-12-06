@@ -103,6 +103,13 @@ TaskFlow consulta las tareas por HTTP con Dio desde `TaskApiService`.
   memoria de `RemoteTaskRepository`; al reiniciar la aplicación se vuelve a leer
   el valor del servidor.
 
+## Preferencia local de nombre
+
+La pantalla **Configuración** guarda el nombre mostrado en el dispositivo con
+`SharedPreferencesAsync` bajo la clave `user_name`. Si todavía no hay un nombre
+guardado, muestra **Estudiante**. Esta es una preferencia local no sensible y
+no representa una sesión autenticada ni almacena credenciales o tokens.
+
 ## Estados de carga, vacío y error
 
 La pantalla principal (`TaskListScreen`) distingue cuatro estados gestionados por `TasksViewModel`:
@@ -110,7 +117,7 @@ La pantalla principal (`TaskListScreen`) distingue cuatro estados gestionados po
 - **Carga:** Mientras `isLoading` es verdadero, muestra un `CircularProgressIndicator` y bloquea peticiones simultáneas.
 - **Éxito:** Con conexión activa y datos disponibles para `userId = 3`, muestra la lista de tareas con soporte para deslizar hacia abajo (`RefreshIndicator`) y botón de actualización en la barra superior.
 - **Vacío:** Se comprobó cambiando temporalmente `userId = 9999` en `TaskApiService`. El servidor devuelve una lista vacía (`[]`) y la vista muestra *"Todavía no hay tareas para mostrar."* junto al botón **Actualizar**.
-- **Error y reintento:** Se comprobó desactivando la conexión a internet del teléfono y pulsando actualizar. La vista muestra *"No se pudieron cargar las tareas."* junto al botón **Reintentar**, que permite recuperar la lista sin reiniciar la aplicación al restablecer la red.
+- **Error y reintento:** `RemoteTaskRepository` traduce los fallos mediante `TaskFailure` para mostrar mensajes claros con el botón **Reintentar**: *"Revisa tu conexión a internet."* al apagar la red, *"El servidor tardó demasiado."* por tiempo de espera agotado y *"La API respondió con HTTP 404."* ante rutas inexistentes. Además, `isSaving` deshabilita acciones mientras hay una escritura en curso.
 
 ## Operaciones CRUD
 
@@ -124,3 +131,11 @@ La aplicación confirma cada escritura solo después de recibir respuesta de la
 API. JSONPlaceholder simula las operaciones POST, PATCH y DELETE, pero no
 conserva los cambios para consultas posteriores: al reiniciar o recargar, la
 lista vuelve a los datos originales del servidor.
+
+## Pruebas automatizadas
+
+El proyecto incluye pruebas unitarias y de widgets en `test/` (`task_model_test.dart`,
+`tasks_view_model_test.dart`, `task_widgets_test.dart` y `settings_screen_test.dart`)
+que utilizan repositorios *fake* en memoria (`FakeTaskRepository` y `FakeUserPreferences`)
+para verificar la conversión de JSON, el manejo de errores, la validación del formulario
+y la persistencia local sin depender de internet.
