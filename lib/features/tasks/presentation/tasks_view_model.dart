@@ -12,9 +12,44 @@ class TasksViewModel extends ChangeNotifier {
   bool isLoading = false;
   bool isSaving = false;
   String? errorMessage;
+  String _query = '';
+  bool _onlyPending = false;
 
   List<Task> get tasks => List.unmodifiable(_tasks);
+  String get query => _query;
+  bool get onlyPending => _onlyPending;
+  List<Task> get filteredTasks {
+    final searchTerm = _query.trim().toLowerCase();
+    return List.unmodifiable(
+      _tasks.where(
+        (task) =>
+            (!_onlyPending || !task.isCompleted) &&
+            (searchTerm.isEmpty ||
+                task.title.toLowerCase().contains(searchTerm)),
+      ),
+    );
+  }
+
   bool get isEmpty => !isLoading && errorMessage == null && _tasks.isEmpty;
+
+  void setQuery(String query) {
+    if (_query == query) return;
+    _query = query;
+    notifyListeners();
+  }
+
+  void setOnlyPending(bool onlyPending) {
+    if (_onlyPending == onlyPending) return;
+    _onlyPending = onlyPending;
+    notifyListeners();
+  }
+
+  void clearFilters() {
+    if (_query.isEmpty && !_onlyPending) return;
+    _query = '';
+    _onlyPending = false;
+    notifyListeners();
+  }
 
   Future<void> loadTasks() async {
     if (isLoading) return;

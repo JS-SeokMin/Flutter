@@ -84,6 +84,8 @@ void main() {
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
 
+    await tester.drag(find.byType(ListView), const Offset(0, -800));
+    await tester.pumpAndSettle();
     expect(find.text('Tarea válida'), findsOneWidget);
     expect(find.text('Tarea creada'), findsOneWidget);
   });
