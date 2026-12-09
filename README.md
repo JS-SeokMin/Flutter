@@ -87,6 +87,10 @@ repositorio y notifica a ambas vistas. El repositorio es local y solo mantiene
 los cambios en memoria; al reiniciar la aplicación se cargan los valores
 iniciales.
 
+La lista integra `TaskSearchControls` para buscar por título, mostrar solo las
+tareas pendientes y limpiar ambos filtros. El filtrado se realiza en
+`TasksViewModel` sobre las tareas ya cargadas.
+
 ## API de tareas
 
 TaskFlow consulta las tareas por HTTP con Dio desde `TaskApiService`.
@@ -116,6 +120,7 @@ La pantalla principal (`TaskListScreen`) distingue cuatro estados gestionados po
 
 - **Carga:** Mientras `isLoading` es verdadero, muestra un `CircularProgressIndicator` y bloquea peticiones simultáneas.
 - **Éxito:** Con conexión activa y datos disponibles para `userId = 3`, muestra la lista de tareas con soporte para deslizar hacia abajo (`RefreshIndicator`) y botón de actualización en la barra superior.
+- **Búsqueda y filtros:** `TaskSearchControls` permite buscar por título y mostrar solo tareas pendientes; **Limpiar filtros** restablece ambos controles. Si no hay coincidencias, la lista lo indica sin reemplazar el estado vacío del servidor.
 - **Vacío:** Se comprobó cambiando temporalmente `userId = 9999` en `TaskApiService`. El servidor devuelve una lista vacía (`[]`) y la vista muestra *"Todavía no hay tareas para mostrar."* junto al botón **Actualizar**.
 - **Error y reintento:** `RemoteTaskRepository` traduce los fallos mediante `TaskFailure` para mostrar mensajes claros con el botón **Reintentar**: *"Revisa tu conexión a internet."* al apagar la red, *"El servidor tardó demasiado."* por tiempo de espera agotado y *"La API respondió con HTTP 404."* ante rutas inexistentes. Además, `isSaving` deshabilita acciones mientras hay una escritura en curso.
 

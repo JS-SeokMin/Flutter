@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'task_form_screen.dart';
+import 'task_search_controls.dart';
 import 'tasks_view_model.dart';
 
 class TaskListScreen extends StatelessWidget {
@@ -99,14 +100,25 @@ class TaskListScreen extends StatelessWidget {
       );
     }
 
+    final tasks = viewModel.filteredTasks;
     return RefreshIndicator(
       onRefresh: () => context.read<TasksViewModel>().loadTasks(),
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
-        itemCount: viewModel.tasks.length,
+        itemCount: tasks.isEmpty ? 2 : tasks.length + 1,
         itemBuilder: (context, index) {
-          final task = viewModel.tasks[index];
+          if (index == 0) return const TaskSearchControls();
+          if (tasks.isEmpty) {
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(
+                child: Text('No hay tareas que coincidan con los filtros.'),
+              ),
+            );
+          }
+
+          final task = tasks[index - 1];
           return Card(
             child: ListTile(
               leading: Icon(
