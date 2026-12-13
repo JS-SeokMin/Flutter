@@ -101,9 +101,13 @@ del formulario y configuración sin depender de la red.
 
 ## Capturas
 
-No hay capturas de las pantallas en el repositorio todavía. Para completar la
-evidencia de entrega, agrega imágenes reales de la lista, el detalle, el
-formulario y el manejo de errores, y enlázalas aquí una vez guardadas.
+Las capturas de la aplicación están en [`docs/capturas/`](docs/capturas/) y se
+describen en [`docs/entrega-final.md`](docs/entrega-final.md):
+
+- [Lista de tareas](docs/capturas/01-lista.png)
+- [Detalle de una tarea](docs/capturas/02-detalle.png)
+- [Formulario y validación](docs/capturas/03-formulario.png)
+- [Error recuperable y Reintentar](docs/capturas/04-error.png)
 
 ## Contrato previsto para una API propia
 

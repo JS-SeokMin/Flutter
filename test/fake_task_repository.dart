@@ -25,7 +25,9 @@ class FakeTaskRepository implements TaskRepository {
     String description,
     String priority,
   ) async {
-    final id = items.fold<int>(0, (maxId, item) => item.id > maxId ? item.id : maxId) + 1;
+    final id =
+        items.fold<int>(0, (maxId, item) => item.id > maxId ? item.id : maxId) +
+        1;
     final task = Task(
       id: id,
       title: title,
